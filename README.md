@@ -11,6 +11,8 @@ A 30-day, hands-on journey to becoming a Forward Deployed Engineer (FDE). Over 3
 
 Every day has a goal, resources to read first, a hands-on task and a done check. Plan on 2 to 3 focused hours a day. Days 7, 14, 21 and 30 are checkpoints for catching up.
 
+The plan also covers the LLM concepts to know before Day 1, and a daily testing and documentation track that runs alongside the build.
+
 ## The four phases
 
 | Phase | Days | Goal | Roadmap |

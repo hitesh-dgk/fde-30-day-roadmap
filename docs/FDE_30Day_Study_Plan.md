@@ -20,6 +20,60 @@ You build one AI agent system across all 30 days and finish with a case study yo
 
 **Each day has four parts:** the goal, resources to read first (30 to 45 minutes), the hands-on task, and a done check you can tick.
 
+## LLM concepts to know
+
+FDE work does not need deep ML or deep learning math: you ship products on top of models, you do not train them. Know these concepts well enough to explain each in two sentences to a customer.
+
+- **Tokens and context windows:** what a token is, why context is limited, and how both drive cost and latency.
+- **Sampling:** temperature and why the same prompt can give different answers.
+- **Hallucinations:** why models state wrong facts confidently, and how grounding, tools and validation reduce it.
+- **Embeddings and vector search:** turning text into vectors to find similar items, the basis of retrieval.
+- **RAG (retrieval-augmented generation):** fetching relevant documents and putting them in the prompt, and when it beats fine-tuning.
+- **Prompting vs fine-tuning:** prompting and tools first; fine-tuning only for narrow, high-volume tasks with labeled data.
+- **Model tiers:** small, fast, cheap models vs large, capable ones, and routing between them (Day 19).
+- **Evals:** tests for AI output, covered in Week 3.
+
+Skip for now: backpropagation, training models from scratch, transformer math and research papers. Resource: [Building with Claude, intro docs](https://docs.claude.com/en/docs/intro) covers most of the list above.
+
+## Daily testing and documentation track
+
+Add about 30 minutes a day on top of the main task: roughly 15 minutes of tests and 15 minutes of writing, both on that day’s work. The roadmap days themselves stay as they are.
+
+**Tools to learn.** Python: [pytest](https://docs.pytest.org/) with `unittest.mock` and `pytest-mock` for mocking API calls, and [Testcontainers](https://testcontainers.com/) or a throwaway Docker Postgres for integration tests. Node, for the React UI and any TypeScript: [Vitest](https://vitest.dev/) (or Jest) with React Testing Library. Docs: README, design doc, architecture diagram (Mermaid or C4), and Architecture Decision Records (ADRs, one short file per decision in `docs/adr/`).
+
+| Day | Main topic | Testing (about 15 min) | Documentation (about 15 min) |
+| --- | --- | --- | --- |
+| 1 | Agent loop | Set up pytest; test that the loop stops at `max_steps` using a fake model client | README skeleton: problem, how to run |
+| 2 | Tool use | Mock the model to request a tool call; assert the right tool runs with the right arguments | Document each tool: inputs, outputs, when it is used |
+| 3 | Guardrails | Parametrized tests for the five adversarial inputs | ADR-001: guardrail choices and limits |
+| 4 | Context and memory | Postgres integration test: run 1 writes a note, run 2 reads it | ADR-002: what lives in context vs Postgres |
+| 5 | Audit trail | Test that every step writes a `run_steps` row with tokens and latency | Data dictionary for `runs` and `run_steps` |
+| 6 | Real workflow | Turn 3 of the real tickets into regression tests | Write up results table and where it broke |
+| 7 | Checkpoint | Measure coverage with `pytest-cov`; fill the biggest gap | First architecture diagram in Mermaid |
+| 8 | Structured outputs | Test the Pydantic model with valid and invalid payloads | Document the `TriageDecision` schema with an example |
+| 9 | Schema validation | Test retry-then-escalate with five broken payloads | ADR-003: retry once, then escalate |
+| 10 | Failure modes | One test per fault-injection flag | Failure-mode table in the README |
+| 11 | Checkpointing | Test that a checkpoint round-trips (save, load, compare) | Design doc section: state and checkpoints |
+| 12 | Resume | Integration test: interrupt at step N, resume, assert no duplicate tool action | Runbook: how to resume a stuck run |
+| 13 | Failure handling | Test that each failure ends in the expected `status` | Update failure-mode table with behavior |
+| 14 | Checkpoint | Add GitHub Actions CI with a Postgres service container | Changelog for v0.2 |
+| 15 | Retry logic | Test backoff timings with a fake clock; no real sleeps | ADR-004: which errors retry and which do not |
+| 16 | Failure categories | Test the SQL view with seeded failed runs | Document the failure taxonomy with one example each |
+| 17 | Golden dataset | Test that every golden case has all required labels | Document how cases were chosen and labeled |
+| 18 | Run evals | First Vitest and React Testing Library test for the eval-runs page | Explain each eval dimension and how it is scored |
+| 19 | Optimize cost | Test that cost-per-run math matches known token counts | ADR-005: model routing and caching |
+| 20 | Multi-agent | Test planner output shape with a mocked model | ADR-006: keep or drop multi-agent, with numbers |
+| 21 | Checkpoint | Make evals a CI job with a pass-rate threshold | Changelog for v0.3 and evaluation summary |
+| 22 | The pain point | Review: delete flaky or duplicate tests | Problem section of the case study |
+| 23 | Why AI belongs | Add a test that high-risk tickets always escalate | Autonomy boundary section |
+| 24 | Architecture | Contract test for each tool’s input and output | Final C4 diagrams and component table |
+| 25 | Iterations | Tag the regression test for each bug fixed so far | Iterations section, linked to ADRs |
+| 26 | The evals | Check eval results are reproducible across two runs | Evaluation report |
+| 27 | Economics | Test the kill-switch flag stops new runs | Deployment controls and business case |
+| 28 | Rehearse: engineer | Walk a peer through the test suite in 5 minutes | Write answers to questions you stumbled on |
+| 29 | Rehearse: VP | None; rest the tests | Plain-language one-pager |
+| 30 | Final checkpoint | Final CI run green, coverage badge in README | Polish README, link all docs from it |
+
 ## Week 1 (Days 1 to 7): Build an agent that completes a real loop
 
 By Day 7 the agent completes one useful workflow end to end and exposes every step it takes.
