@@ -11,9 +11,7 @@ A 30-day, hands-on journey to becoming a Forward Deployed Engineer (FDE). Over 3
 
 Every day has a goal, resources to read first, a hands-on task and a done check. Plan on 2 to 3 focused hours a day. Days 7, 14, 21 and 30 are checkpoints for catching up.
 
-The plan also covers the LLM concepts to know before Day 1, and a daily testing and documentation track that runs alongside the build.
-
-## The phases
+## The four phases
 
 | Phase | Days | Goal | Roadmap |
 | --- | --- | --- | --- |
@@ -21,7 +19,6 @@ The plan also covers the LLM concepts to know before Day 1, and a daily testing 
 | Week 2 | 8 to 14 | Turn the demo into a system with predictable outputs that resumes after failure | [Week 2](docs/images/week-2.png) |
 | Week 3 | 15 to 21 | Make it measurable and economically viable: evals, failure categories and cost per run | [Week 3](docs/images/week-3.png) |
 | Final week | 22 to 30 | Defend the system like an FDE: write the case study and rehearse it for an engineer and a VP | [Final week](docs/images/final-week.png) |
-| Bonus week | 31 to 37 | Add the skills AI engineer job posts ask for: RAG with pgvector, streaming, observability, security and Docker deployment | [Study plan](docs/FDE_30Day_Study_Plan.md) |
 
 ## Stack
 
