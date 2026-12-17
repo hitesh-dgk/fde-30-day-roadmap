@@ -73,6 +73,13 @@ Add about 30 minutes a day on top of the main task: roughly 15 minutes of tests 
 | 28 | Rehearse: engineer | Walk a peer through the test suite in 5 minutes | Write answers to questions you stumbled on |
 | 29 | Rehearse: VP | None; rest the tests | Plain-language one-pager |
 | 30 | Final checkpoint | Final CI run green, coverage badge in README | Polish README, link all docs from it |
+| 31 | RAG: embeddings and pgvector | Integration test: insert known chunks, assert `search_kb` returns them in order | ADR-007: chunk size, embedding model and index type |
+| 32 | RAG: retrieval quality | Recall-at-5 check on KB questions as a CI eval | Document the knowledge base: sources, refresh process |
+| 33 | Streaming | Test the SSE endpoint event order with a fake stream; Vitest test for the streaming component | API doc for the streaming endpoint and its event types |
+| 34 | Observability | Test that a run emits spans with tokens, cost and latency attributes | Runbook: how to debug a slow or failed run from a trace |
+| 35 | Security | Turn the 10 injection attacks into a test suite; test PII redaction | Threat model: assets, attacks, controls |
+| 36 | Deployment | API tests with FastAPI `TestClient`; smoke test against `docker compose up` in CI | Deployment guide and OpenAPI docs link in README |
+| 37 | Checkpoint | Full suite plus evals green in CI against the container | Changelog for v1.1 and updated architecture diagram |
 
 ## Week 1 (Days 1 to 7): Build an agent that completes a real loop
 
@@ -325,6 +332,65 @@ By Day 30 you can explain the system to an engineer and to a non-technical execu
 - **Hands-on:** assemble the case study (pain point, why AI, architecture, iterations, evals, economics), polish the repo README, link the 3-minute demo and the 5-slide deck, and tag `v1.0`. Post a short write-up on LinkedIn or a blog.
 
 * [ ] Done check: the system has every capability from the roadmap: agent loop, two tools, guardrails, deliberate memory, audit trail, structured outputs, schema validation, checkpointed state, resume after failure, explicit failure paths, retries with backoff, failure taxonomy, golden dataset, eval suite, cost per query, workflow audit, system architecture, evaluation report, deployment controls and business case.
+
+## Bonus AI engineer week (Days 31 to 37): Skills job posts ask for
+
+By Day 37 the same ticket agent answers from a knowledge base, streams to the UI, is traced in production, resists prompt injection and runs as a Dockerized API. These are the AI engineer skills most FDE and AI engineer job posts list beyond the roadmap.
+
+### Day 31: RAG, part 1: embeddings, chunking and pgvector
+
+- **Goal:** a searchable knowledge base of help articles stored in Postgres.
+- **Resources:** [pgvector](https://github.com/pgvector/pgvector); [Embeddings](https://docs.claude.com/en/docs/build-with-claude/embeddings); [Contextual retrieval](https://www.anthropic.com/news/contextual-retrieval) (Anthropic).
+- **Hands-on:** collect or write 30 to 50 help articles. Enable the `vector` extension, chunk articles (try about 300 to 500 tokens with overlap), embed them, and store chunks in a `kb_chunks` table with an HNSW index. Write `search_kb(query, k=5)`.
+
+* [ ] Done check: 10 sample questions each return a relevant chunk in the top 3.
+
+### Day 32: RAG, part 2: retrieval quality and the agent
+
+- **Goal:** the agent cites help articles in its replies, and you can measure retrieval quality.
+- **Resources:** Day 31 code; Day 17 golden dataset.
+- **Hands-on:** add `search_kb` as a tool. Try hybrid search (pgvector similarity plus Postgres full-text `tsvector`) and compare. Add 5 knowledge-base questions to the golden set and measure recall at 5. Make replies cite the article id.
+
+* [ ] Done check: a before and after table of recall at 5 and eval pass rate, and every KB answer carries a citation.
+
+### Day 33: Streaming responses
+
+- **Goal:** the draft reply appears word by word in the React UI.
+- **Resources:** [Streaming messages](https://docs.claude.com/en/docs/build-with-claude/streaming); [FastAPI](https://fastapi.tiangolo.com/) `StreamingResponse`.
+- **Hands-on:** expose a server-sent events endpoint that streams tokens and tool-call status events (“looking up customer”). Consume it in React with `EventSource` or `fetch` streaming, and handle cancel and disconnect.
+
+* [ ] Done check: the first token shows within about a second, and cancelling mid-stream leaves a clean run status in Postgres.
+
+### Day 34: Observability and tracing
+
+- **Goal:** trace every LLM and tool call in production, not just log it.
+- **Resources:** [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/); [Langfuse docs](https://langfuse.com/docs) (open-source LLM tracing; self-host or cloud).
+- **Hands-on:** add OpenTelemetry spans per run, model call and tool call with tokens, cost, latency and model name. Send them to Langfuse or Jaeger. Build three alerts or dashboard queries: error rate, p95 latency and cost per day.
+
+* [ ] Done check: open one slow run in the tracing UI and point to the exact step that was slow.
+
+### Day 35: Security: prompt injection and sensitive data
+
+- **Goal:** the agent resists prompt injection and does not leak sensitive data.
+- **Resources:** [OWASP Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/); [Mitigate jailbreaks and prompt injections](https://docs.claude.com/en/docs/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks).
+- **Hands-on:** write 10 injection attacks, including indirect ones hidden in a ticket body or a help article. Separate trusted instructions from untrusted content in prompts, give tools least privilege (read-only lookup, no raw SQL), redact PII before logging and tracing, and keep API keys in environment variables or a secrets manager.
+
+* [ ] Done check: all 10 attacks fail and are logged, and a search of logs and traces finds no raw email or phone numbers.
+
+### Day 36: Deployment as an API with Docker
+
+- **Goal:** the agent runs as a containerized HTTP API anyone can start with one command.
+- **Resources:** [FastAPI](https://fastapi.tiangolo.com/); [Docker get started](https://docs.docker.com/get-started/).
+- **Hands-on:** wrap the agent in FastAPI (`POST /runs`, `GET /runs/{id}`, `POST /runs/{id}/resume`, `GET /health`). Write a multi-stage Dockerfile and a `docker-compose.yml` with the API, Postgres with pgvector and the React UI. Add API-key auth and basic rate limiting. Optionally deploy to Render, Fly.io or Cloud Run.
+
+* [ ] Done check: `docker compose up` on a clean machine starts everything, and the full eval suite passes against the running API.
+
+### Day 37: Checkpoint
+
+- **Goal:** a deployed, traced, secured agent with RAG and streaming.
+- **Hands-on:** add RAG, streaming, tracing, security and deployment to the case study and architecture diagram, update the README, and tag `v1.1`.
+
+* [ ] Done check: in an interview you can demo a streamed answer with a citation, then open its trace and explain the security controls.
 
 ## Portfolio and interview prep
 
